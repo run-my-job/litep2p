@@ -1,20 +1,9 @@
 name: CI
 
-on:
-  push:
-    # Run jobs when commits are pushed to
-    # master or release-like branches:
-    branches:
-      - master
-  pull_request:
-    # Run jobs for any external PR that wants
-    # to merge to master, too:
-    branches:
-      - master
-
-# Disable previous runs
+on: push
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || 
+    github.ref }}
   cancel-in-progress: true
 
 # common variable is defined in the workflow
@@ -26,7 +15,7 @@ jobs:
   set-image:
     # This workaround sets the container image for each job using 'set-image' job output.
     # env variables don't work for PR from forks, so we need to use outputs.
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     outputs:
       CI_IMAGE: ${{ steps.set_image.outputs.CI_IMAGE }}
     steps:
@@ -34,7 +23,7 @@ jobs:
         run: echo "CI_IMAGE=${{ env.CI_IMAGE }}" >> $GITHUB_OUTPUT
   fmt:
     name: Cargo fmt
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: [set-image]
     container:
       image: ${{ needs.set-image.outputs.CI_IMAGE }}
@@ -60,7 +49,7 @@ jobs:
 
   machete:
     name: Check unused dependencies
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: [set-image]
     container:
       image: ${{ needs.set-image.outputs.CI_IMAGE }}
@@ -89,7 +78,7 @@ jobs:
 
   check:
     name: Cargo check
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: [set-image]
     container:
       image: ${{ needs.set-image.outputs.CI_IMAGE }}
@@ -115,7 +104,7 @@ jobs:
 
   doc:
     name: Check documentation
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: [set-image]
     container:
       image: ${{ needs.set-image.outputs.CI_IMAGE }}
@@ -136,11 +125,12 @@ jobs:
           cache-on-failure: true
           cache-all-crates: true
       - name: Check documentation
-        run: RUSTDOCFLAGS="-D warnings -D rustdoc::broken_intra_doc_links" cargo doc --workspace --no-deps --document-private-items
+        run: RUSTDOCFLAGS="-D warnings -D rustdoc::broken_intra_doc_links" cargo
+          doc --workspace --no-deps --document-private-items
 
   clippy:
     name: Cargo clippy
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: [set-image]
     container:
       image: ${{ needs.set-image.outputs.CI_IMAGE }}
@@ -166,7 +156,7 @@ jobs:
 
   test:
     name: Test
-    runs-on: parity-default
+    runs-on: puzl-ubuntu-latest
     timeout-minutes: 15
     needs: [set-image]
     container:
